@@ -835,6 +835,7 @@ def normalize_sync(
     video_ms = 0.0
 
     # Readjust mode: if .trk exists in source (e.g. from previously installed map), use it.
+    # BUT: don't trust 0.0 when startBeat < 0 — that's a red flag for synthesis needed.
     if existing_trk_path and existing_trk_path.exists():
         try:
             content = existing_trk_path.read_text(encoding="utf-8")
@@ -844,9 +845,18 @@ def normalize_sync(
                 # Auto-fix if ticks were accidentally written to the trk previously
                 if abs(vst) > 1000:
                     vst /= 48000.0
-                video_ms = vst * 1000.0
-                logger.info("Readjust mode: inherited videoStartTime %.6fs from existing .trk", vst)
-                return MapSync(audio_ms=audio_ms, video_ms=video_ms)
+                
+                # Safety check: if videoStartTime is 0.0 AND startBeat < 0,
+                # the .trk value is likely a placeholder. Synthesis is needed.
+                if abs(vst) > 0.0001 or (music_track and music_track.start_beat >= 0):
+                    # Trust the .trk value (it's non-zero or startBeat is non-negative)
+                    video_ms = vst * 1000.0
+                    logger.info("Readjust mode: inherited videoStartTime %.6fs from existing .trk", vst)
+                    return MapSync(audio_ms=audio_ms, video_ms=video_ms)
+                else:
+                    # videoStartTime is 0.0 AND startBeat < 0: fall through to synthesis
+                    logger.info("Readjust mode: .trk has videoStartTime=0.0 with startBeat=%d; will synthesize from markers", 
+                               music_track.start_beat if music_track else None)
         except Exception as e:
             logger.warning("Failed to read existing .trk for readjust: %s", e)
 

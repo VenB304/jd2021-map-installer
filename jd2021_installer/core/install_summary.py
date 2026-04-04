@@ -27,6 +27,10 @@ class InstallSummary:
     optional_items: list[InstallChecklistItem]
     files_written_count: int
     total_size_bytes: int
+    sync_source: str = "unknown"
+    sync_detail: str = ""
+    applied_audio_ms: float = 0.0
+    applied_video_ms: float = 0.0
 
     @property
     def missing_required_count(self) -> int:
@@ -282,6 +286,10 @@ def build_install_summary(
         optional_items=optional_items,
         files_written_count=files_written_count,
         total_size_bytes=total_size_bytes,
+        sync_source=getattr(map_data.sync, "source", "unknown"),
+        sync_detail=getattr(map_data.sync, "detail", ""),
+        applied_audio_ms=float(getattr(map_data.sync, "audio_ms", 0.0) or 0.0),
+        applied_video_ms=float(map_data.effective_video_start_time * 1000.0),
     )
 
 
@@ -306,6 +314,12 @@ def render_install_summary(summary: InstallSummary) -> str:
     lines.append(f"- Codename: {summary.codename}")
     lines.append(f"- Map Name: {summary.map_name}")
     lines.append(f"- Source Mode: {summary.source_mode}")
+    lines.append(f"- Sync Source: {summary.sync_source}")
+    lines.append(
+        f"- Applied Offsets: audio={summary.applied_audio_ms:.1f} ms, video={summary.applied_video_ms:.1f} ms"
+    )
+    if summary.sync_detail:
+        lines.append(f"- Sync Detail: {summary.sync_detail}")
     lines.append(f"- Quality: {summary.quality}")
     lines.append(f"- Duration: {summary.duration_s:.2f}s")
     lines.append("")

@@ -412,6 +412,8 @@ class MapSync:
     """Sync offsets for the map UI."""
     audio_ms: float = 0.0
     video_ms: float = 0.0
+    source: str = "unknown"
+    detail: str = ""
 
 
 # ---------------------------------------------------------------------------

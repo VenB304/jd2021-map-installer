@@ -700,6 +700,11 @@ def calculate_marker_preroll(markers: List[int], start_beat: int, include_calibr
     
     Note: Adds 85ms calibration only for OGG/Fetch maps (include_calibration=True).
     """
+    # start_beat <= 0 means beat-0 starts after an intro pre-roll.
+    # For start_beat > 0, there is no pre-roll to synthesize.
+    if start_beat >= 0:
+        return None
+
     idx = abs(start_beat)
     if not markers or idx >= len(markers) or idx == 0:
         return None

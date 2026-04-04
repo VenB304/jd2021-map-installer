@@ -177,6 +177,7 @@ class MainWindow(QMainWindow):
         self._readjust_pending_updates: list[tuple[str, float, float]] = []
         self._install_started_at: Optional[float] = None
         self._completed_install_maps: list[NormalizedMapData] = []
+        self._install_summaries_emitted: bool = False
 
         # -- Window setup -----------------------------------------------------
         self.setWindowTitle("JD2021 Map Installer v2")
@@ -1419,6 +1420,7 @@ class MainWindow(QMainWindow):
         """Launch the Extract → Normalize → Install pipeline."""
         self._install_started_at = time.monotonic()
         self._completed_install_maps = []
+        self._install_summaries_emitted = False
 
         game_issues, game_warnings = self._collect_game_dir_checks()
         if game_issues:
@@ -1809,8 +1811,10 @@ class MainWindow(QMainWindow):
                 self._on_preview_toggle(True)
 
         summaries = self._build_install_summaries(success=success)
-        self._log_install_summaries(summaries)
-        self._show_install_summary_popup(summaries)
+        if summaries and not self._install_summaries_emitted:
+            self._log_install_summaries(summaries)
+            self._show_install_summary_popup(summaries)
+            self._install_summaries_emitted = True
         self._lock_ui(False)
         self._stop_file_logging()
         self._install_started_at = None
@@ -1855,6 +1859,33 @@ class MainWindow(QMainWindow):
         self._set_preview_controls_ready(True)
         self._on_preview_toggle(True)
 
+        # Batch workers can race signal delivery between finished_with_data and finished;
+        # emit summaries here too so batch installs always get per-map summaries.
+        summaries = self._build_install_summaries(success=True)
+        if summaries and not self._install_summaries_emitted:
+            self._log_install_summaries(summaries)
+            self._show_install_summary_popup(summaries)
+            self._install_summaries_emitted = True
+
+    def _infer_summary_source_mode(self, map_data: NormalizedMapData) -> str:
+        mode_low = (self._current_mode or "").lower()
+        source_dir_low = str(getattr(map_data, "source_dir", "")).lower().replace("\\", "/")
+        batch_like_context = (
+            "batch" in mode_low
+            or "cache_batch_temp" in source_dir_low
+            or len(self._completed_install_maps) > 1
+        )
+
+        if batch_like_context:
+            if self._is_ipk_source_map(map_data):
+                return "IPK Bundle"
+            if "fetch" in mode_low or "html" in mode_low:
+                return "Batch (Fetch/HTML)"
+            return "Batch"
+        if self._is_ipk_source_map(map_data):
+            return "IPK Archive"
+        return self._current_mode or "unknown"
+
     def _compute_install_duration_s(self) -> float:
         if self._install_started_at is None:
             return 0.0
@@ -1881,7 +1912,7 @@ class MainWindow(QMainWindow):
                 build_install_summary(
                     map_data,
                     target_map_dir,
-                    source_mode=self._current_mode,
+                    source_mode=self._infer_summary_source_mode(map_data),
                     quality=self._config.video_quality,
                     duration_s=duration_per_map,
                     success=success,
@@ -2136,6 +2167,24 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, "No Map", "Load a map before applying offsets.")
             return
 
+        baseline_audio_ms = float(self._current_map.sync.audio_ms)
+        baseline_video_ms = float(self._current_map.sync.video_ms)
+        delta_audio_ms = float(audio_ms - baseline_audio_ms)
+        delta_video_ms = float(video_ms - baseline_video_ms)
+        logger.info(
+            "Sync refinement apply requested [%s]: baseline(audio=%.3f ms, video=%.3f ms) -> requested(audio=%.3f ms, video=%.3f ms), delta(audio=%+.3f ms, video=%+.3f ms), sync_source=%s",
+            self._current_map.codename,
+            baseline_audio_ms,
+            baseline_video_ms,
+            audio_ms,
+            video_ms,
+            delta_audio_ms,
+            delta_video_ms,
+            self._current_map.sync.source,
+        )
+        if self._current_map.sync.detail:
+            logger.info("Sync refinement baseline detail [%s]: %s", self._current_map.codename, self._current_map.sync.detail)
+
         # V1 Parity: Stop preview and DON'T restart it
         self._preview_widget.stop()
         self._sync_refinement.set_preview_state(False)
@@ -2193,6 +2242,17 @@ class MainWindow(QMainWindow):
                 map_audio_ms, map_video_ms = self._pending_offsets.get(
                     map_data.codename,
                     (map_data.sync.audio_ms, map_data.sync.video_ms),
+                )
+                logger.info(
+                    "Batch sync apply entry [%s]: baseline(audio=%.3f ms, video=%.3f ms) -> final(audio=%.3f ms, video=%.3f ms), delta(audio=%+.3f ms, video=%+.3f ms), sync_source=%s",
+                    map_data.codename,
+                    float(map_data.sync.audio_ms),
+                    float(map_data.sync.video_ms),
+                    float(map_audio_ms),
+                    float(map_video_ms),
+                    float(map_audio_ms - map_data.sync.audio_ms),
+                    float(map_video_ms - map_data.sync.video_ms),
+                    map_data.sync.source,
                 )
                 self._readjust_pending_updates.append((map_data.codename, map_audio_ms, map_video_ms))
 
@@ -2274,6 +2334,13 @@ class MainWindow(QMainWindow):
         self._lock_ui(False)
         if success:
             logger.info("✅  Offsets applied and audio reprocessed.")
+            for codename, audio_ms, video_ms in self._readjust_pending_updates:
+                logger.info(
+                    "Final applied offsets [%s]: audio=%.3f ms, video=%.3f ms",
+                    codename,
+                    float(audio_ms),
+                    float(video_ms),
+                )
             for codename, audio_ms, video_ms in self._readjust_pending_updates:
                 update_offsets(codename, audio_ms=audio_ms, video_ms=video_ms)
             self._readjust_pending_updates.clear()
@@ -2528,6 +2595,7 @@ class MainWindow(QMainWindow):
 
         self._active_threads.add(thread)
         self._active_worker = worker
+        self._install_summaries_emitted = False
         thread.start()
 
     def _lock_ui(self, locked: bool) -> None:
