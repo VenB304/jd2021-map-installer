@@ -279,7 +279,7 @@ def _ensure_jdnext_albumcoach_texture_from_coach(map_target: Path, codename: str
 
     JDNext sources commonly do not ship a dedicated albumcoach texture. In that
     case, mirror the primary coach texture so downstream actor references can be
-    generated consistently. For multi-coach maps, composites all coaches side-by-side.
+    generated consistently.
     """
     texture_dirs = [
         map_target / "menuart" / "textures",
@@ -293,61 +293,27 @@ def _ensure_jdnext_albumcoach_texture_from_coach(map_target: Path, codename: str
             if (tex_dir / f"{codename}_cover_albumcoach{ext}").exists():
                 return False
 
-    # Find all available coach textures for the map
-    import re
-    coach_pattern = re.compile(f"^{re.escape(codename.lower())}_coach_([1-9]){{1}}(\\.[a-z0-9.]+)?$")
-    
-    available_coaches: dict[int, Path] = {}
-    found_dir: Optional[Path] = None
-    
+    src: Optional[Path] = None
+    dst: Optional[Path] = None
     for tex_dir in texture_dirs:
-        if not tex_dir.exists():
-            continue
-        for child in tex_dir.iterdir():
-            if not child.is_file():
-                continue
-            match = coach_pattern.match(child.name.lower())
-            if match:
-                coach_num = int(match.group(1))
-                # Prefer .png over .tga if duplicates exist
-                if coach_num not in available_coaches or child.suffix.lower() == ".png":
-                    available_coaches[coach_num] = child
-                    found_dir = tex_dir
-    
-    if not available_coaches or found_dir is None:
+        for ext in texture_exts:
+            coach_candidate = tex_dir / f"{codename}_coach_1{ext}"
+            if coach_candidate.exists():
+                src = coach_candidate
+                dst = tex_dir / f"{codename}_cover_albumcoach{ext}"
+                break
+        if src is not None:
+            break
+
+    if src is None or dst is None:
         return False
-        
-    sorted_coach_files = [available_coaches[k] for k in sorted(available_coaches.keys())]
-    
-    dst = found_dir / f"{codename}_cover_albumcoach.png"
-    
-    if len(sorted_coach_files) == 1:
-        # Single coach, just copy directly
-        try:
-            dst.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(sorted_coach_files[0], dst)
-            return True
-        except OSError:
-            return False
 
-    # Multi-coach: Compose them using the shared utility
     try:
-        from jd2021_installer.ui.widgets.albumcoach_dialog import create_composited_albumcoach
-
-        result = create_composited_albumcoach(sorted_coach_files)
         dst.parent.mkdir(parents=True, exist_ok=True)
-        result.save(dst)
+        shutil.copy2(src, dst)
         return True
-        
-    except Exception as exc:
-        logger.debug("Failed to composite multi-coach albumcoach: %s", exc)
-        # Fallback to copy the first coach if PIL compositing fails
-        try:
-            dst.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(sorted_coach_files[0], dst)
-            return True
-        except OSError:
-            return False
+    except OSError:
+        return False
 
 
 def _apply_jdnext_bottom_alpha_fade_if_needed(map_target: Path, codename: str) -> int:
@@ -370,7 +336,7 @@ def _apply_jdnext_bottom_alpha_fade_if_needed(map_target: Path, codename: str) -
         name_low = path.name.lower()
         if not name_low.startswith(f"{codename.lower()}_"):
             return False
-        if "coach_" not in name_low or "cover_albumcoach" in name_low:
+        if "coach_" not in name_low and "cover_albumcoach" not in name_low:
             return False
         return path.suffix.lower() in {".png", ".tga"}
 
@@ -1880,6 +1846,12 @@ def install_map_to_game(
                 except OSError:
                     pass
 
+        video_path = map_data.media.video_path
+        if video_path:
+            name = video_path.name.lower()
+            if re.match(r"^video_(ultra|high|mid|low)\.(hd|vp8|vp9)\.webm$", name):
+                return True
+
         return False
 
     source_is_jdnext = _is_jdnext_source_map()
@@ -2113,6 +2085,12 @@ def install_map_to_game(
             )
 
         if _is_jdnext_source_map():
+            synthesized_albumcoach = _ensure_jdnext_albumcoach_texture_from_coach(map_target, codename)
+            if synthesized_albumcoach:
+                logger.debug(
+                    "Synthesized missing albumcoach texture from coach_1 for JDNext map '%s'.",
+                    codename,
+                )
             faded_coaches = _apply_jdnext_bottom_alpha_fade_if_needed(map_target, codename)
             if faded_coaches:
                 logger.debug(
@@ -2120,13 +2098,7 @@ def install_map_to_game(
                     faded_coaches,
                     codename,
                 )
-            
-            synthesized_albumcoach = _ensure_jdnext_albumcoach_texture_from_coach(map_target, codename)
-            if synthesized_albumcoach:
-                logger.debug(
-                    "Synthesized missing albumcoach texture from coach_1 for JDNext map '%s'.",
-                    codename,
-                )
+
             
         # V1 Parity: Validate and heal MenuArt (case-fix + RGBA re-save)
         from jd2021_installer.installers.media_processor import process_menu_art
@@ -2174,56 +2146,6 @@ def install_map_to_game(
         if progress_callback: progress_callback(85)
         from jd2021_installer.installers.media_processor import copy_moves
         copy_moves(media.moves_dir, map_target, skip_gestures=_is_jdnext_source_map())
-
-    # 5a. JDNext gesture compilation / surrogate fallback
-    #     copy_moves() above skips .gesture files for JDNext sources because
-    #     raw JDNext Float64 bytecode is incompatible with the X360 engine.
-    #     Here we either hybrid-compile them using real X/Y tracking data,
-    #     or duplicate the generic auto-perfect surrogate for each move.
-    if source_is_jdnext and media.moves_dir and media.moves_dir.exists():
-        gesture_sources = list(media.moves_dir.rglob("*.gesture"))
-        if gesture_sources:
-            # Gesture files go into durango/ and are mirrored to pc/.
-            durango_moves_out = map_target / "timeline" / "moves" / "durango"
-            pc_moves_out = map_target / "timeline" / "moves" / "pc"
-            durango_moves_out.mkdir(parents=True, exist_ok=True)
-            pc_moves_out.mkdir(parents=True, exist_ok=True)
-
-            cfg = config or AppConfig()
-            template_path = Path(cfg.gesture_template_path)
-
-            if getattr(cfg, "convert_jdnext_gestures", True):
-                if status_callback:
-                    status_callback(f"Compiling {len(gesture_sources)} hybrid gesture(s) from scratch...")
-                from jd2021_installer.installers.gesture_compiler import compile_gesture_from_scratch
-                compiled = 0
-                strictness = getattr(cfg, "gesture_scoring_strictness", 0.7)
-                for gsrc in gesture_sources:
-                    durango_out = durango_moves_out / gsrc.name
-                    if compile_gesture_from_scratch(gsrc, durango_out, strictness=strictness):
-                        compiled += 1
-                        # Mirror to pc/ so the engine finds our compiled gesture
-                        pc_out = pc_moves_out / gsrc.name
-                        shutil.copy2(durango_out, pc_out)
-                logger.info(
-                    "Gesture compiler: %d/%d gestures dynamically compiled for '%s'",
-                    compiled, len(gesture_sources), codename,
-                )
-            else:
-                # Fallback: copy the raw surrogate (auto-perfect, classic modding behavior)
-                if status_callback:
-                    status_callback(f"Copying {len(gesture_sources)} surrogate gesture(s)...")
-                from jd2021_installer.installers.gesture_compiler import copy_surrogate_as_fallback
-                for gsrc in gesture_sources:
-                    durango_out = durango_moves_out / gsrc.name
-                    copy_surrogate_as_fallback(template_path, durango_out)
-                    # Mirror to pc/
-                    pc_out = pc_moves_out / gsrc.name
-                    shutil.copy2(durango_out, pc_out)
-                logger.info(
-                    "Gesture fallback: %d surrogate gestures copied for '%s'",
-                    len(gesture_sources), codename,
-                )
 
     # 5b. Autodance + stape payloads (V1 step_11 parity)
     if map_data.has_autodance and map_data.source_dir and map_data.source_dir.exists():
