@@ -2947,17 +2947,8 @@ class MainWindow(QMainWindow):
                 is_jdnext_preview = self._is_jdnext_source_map(self._current_map)
                 
                 logger.debug(
-<<<<<<< Updated upstream
-                    "Preview launch: v_override=%.3f, a_offset=%.3f, preview_nudge=%.3f, fps=%.3f, startup_comp_ms=%s",
-                    v_override,
-                    a_offset,
-                    preview_nudge_s,
-                    preview_fps,
-                    "0.0" if startup_compensation_ms == 0.0 else "default",
-=======
                     "Preview launch (mode=%s): v_override=%.3f, a_offset=%.3f, start=%.3f, loop=%.3f-%.3f, fps=%.3f",
                     mode, v_override, a_offset, start_time, loop_start, loop_end, preview_fps,
->>>>>>> Stashed changes
                 )
 
                 self._preview_widget.launch(
