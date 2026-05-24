@@ -14,6 +14,7 @@ Summary table
 
 Next actions
 - Deep analysis: extract `Timeline/` and `Audio/` structure from a representative map (GetGetDown chosen).
+- Deep analysis: extract `Timeline/` and `Audio/` structure from a representative map (GetGetDown chosen). Evidence files added: `docs/evidence/GetGetDown_SongDesc.tpl.txt` and `docs/formats/songdesc.md`.
 - Enumerate audio codecs and container formats under `D:\jd21PC\jd21\data\World\MAPS\*/Audio` and `data/World/AUDIO` for packaging guidance.
 - Inspect UI assets in `data/World/_COMMON/` and `data/World/ui` and capture evidence for menu textures and templates.
 - Cross-reference numeric enums in `SongDesc.tpl` with `EngineData/Helpers/*.ilu` files to raise confidence levels.

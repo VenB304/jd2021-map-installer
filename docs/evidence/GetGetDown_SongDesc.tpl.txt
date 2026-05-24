@@ -1,3 +1,108 @@
+includeReference("EngineData/Helpers/SongDatabase.ilu")
+params = 
+{
+    NAME = "Actor_Template",
+    Actor_Template = 
+    {
+        TAGS = 
+        {
+            {
+                VAL = "songdescmain"
+            }
+        },
+        WIP = 0,
+        LOWUPDATE = 0,
+        UPDATE_LAYER = 0, -- WorldUpdateLayer_Gameplay
+        PROCEDURAL = 0,
+        STARTPAUSED = 0,
+        FORCEISENVIRONMENT = 0,
+        COMPONENTS = 
+        {
+            {
+                NAME = "JD_SongDescTemplate",
+                JD_SongDescTemplate = 
+                {
+                    MapName = "GetGetDown",
+                    JDVersion = 2021,
+                    OriginalJDVersion = 2021,
+                    Artist = "Paul Johnson",
+                    DancerName = "Unknown Dancer",
+                    Title = "Get Get Down",
+                    Credits = "Written by Hamilton Bohannon. Published by Bohannon Ponteverda Music (ASCAP). Courtesy of Moody Recordings.",
+                    PhoneImages = 
+                    {
+                        {
+                            KEY = "cover",
+                            VAL = "world/maps/getgetdown/menuart/textures/getgetdown_cover_phone.jpg"
+                        },
+                        {
+                            KEY = "coach1",
+                            VAL = "world/maps/getgetdown/menuart/textures/getgetdown_coach_1_phone.png"
+                        },
+                        {
+                            KEY = "coach2",
+                            VAL = "world/maps/getgetdown/menuart/textures/getgetdown_coach_2_phone.png"
+                        },
+                        {
+                            KEY = "coach3",
+                            VAL = "world/maps/getgetdown/menuart/textures/getgetdown_coach_3_phone.png"
+                        },
+                        {
+                            KEY = "coach4",
+                            VAL = "world/maps/getgetdown/menuart/textures/getgetdown_coach_4_phone.png"
+                        }
+                    },
+                    NumCoach = 4, -- SongCoachNum_Quartet
+                    MainCoach = -1, -- COACH_NONE
+                    Difficulty = 2, -- SongDifficulty_Medium
+                    SweatDifficulty = 1, -- SweatDifficulty_Low
+                    BackgroundType = 0, -- SongBackgroundType_OldSystem
+                    LyricsType = 0, -- SongLyricsType_OldSystem
+                    Tags = 
+                    {
+                        {
+                            VAL = "Main"
+                        }
+                    },
+                    Status = 3, -- SGM_Status_Available
+                    LocaleID = 4294967295,
+                    MojoValue = 0,
+                    CountInProgression = 1,
+                    DefaultColors = 
+                    {
+                        {
+                            KEY = "lyrics",
+                            VAL = "0xFF1B34AA"
+                        },
+                        {
+                            KEY = "theme",
+                            VAL = "0xFFFFFFFF"
+                        },
+                        {
+                            KEY = "songColor_1A",
+                            VAL = "0xFF79B6EA"
+                        },
+                        {
+                            KEY = "songColor_1B",
+                            VAL = "0xFF2956A0"
+                        },
+                        {
+                            KEY = "songColor_2A",
+                            VAL = "0xFF56F8FA"
+                        },
+                        {
+                            KEY = "songColor_2B",
+                            VAL = "0xFF1C6C80"
+                        }
+                    },
+                    VideoPreviewPath = "",
+                    Mode = 6, -- SongGameMode_Max
+                    AudioPreviewFadeTime = 0.000000
+                }
+            }
+        }
+    }
+}
 Source excerpt: D:\jd21PC\jd21\data\World\MAPS\GetGetDown\SongDesc.tpl
 
 --- begin excerpt ---
