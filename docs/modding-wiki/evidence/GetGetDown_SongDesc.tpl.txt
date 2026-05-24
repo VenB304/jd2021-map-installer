@@ -1,0 +1,46 @@
+includeReference("EngineData/Helpers/SongDatabase.ilu")
+params = 
+{
+	NAME = "Actor_Template",
+	Actor_Template = 
+	{
+		TAGS = 
+		{
+			{
+				VAL = "songdescmain"
+			}
+		},
+		WIP = 0,
+		LOWUPDATE = 0,
+		UPDATE_LAYER = 0, -- WorldUpdateLayer_Gameplay
+		PROCEDURAL = 0,
+		STARTPAUSED = 0,
+		FORCEISENVIRONMENT = 0,
+		COMPONENTS = 
+		{
+			{
+				NAME = "JD_SongDescTemplate",
+				JD_SongDescTemplate = 
+				{
+					MapName = "GetGetDown",
+					JDVersion = 2021,
+					OriginalJDVersion = 2021,
+					Artist = "Paul Johnson",
+					DancerName = "Unknown Dancer",
+					Title = "Get Get Down",
+					Credits = "Written by Hamilton Bohannon. Published by Bohannon Ponteverda Music (ASCAP). Courtesy of Moody Recordings.",
+					PhoneImages = 
+					{
+						{
+							KEY = "cover",
+							VAL = "world/maps/getgetdown/menuart/textures/getgetdown_cover_phone.jpg"
+						},
+						...
+					},
+					NumCoach = 4, -- SongCoachNum_Quartet
+					...
+				}
+			}
+		}
+	}
+}
