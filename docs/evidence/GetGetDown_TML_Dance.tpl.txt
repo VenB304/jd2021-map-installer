@@ -1,0 +1,40 @@
+Source excerpt: D:\jd21PC\jd21\data\World\MAPS\GetGetDown\Timeline\GetGetDown_TML_Dance.tpl
+
+--- begin excerpt ---
+params = 
+{
+    NAME = "Actor_Template", 
+    Actor_Template = 
+    {
+        COMPONENTS = 
+        {
+            {
+                NAME = "TapeCase_Template", 
+                TapeCase_Template = 
+                {
+                    TapesRack =
+                    {
+                        {
+                            TapeGroup =
+                            {
+                                Entries =
+                                {
+                                    {
+                                        TapeEntry =
+                                        {
+                                            Label = "TML_Motion",
+                                            Path = "World/MAPS/GetGetDown/Timeline/GetGetDown_TML_Dance.dtape",
+                                        },
+                                    },
+                                },
+                            },
+                        },
+                     },
+                },
+            }
+        }
+    }
+}
+--- end excerpt ---
+
+Confidence: High — this `.tpl` declares the tape entries and points to the `.dtape` timeline file used by the engine.

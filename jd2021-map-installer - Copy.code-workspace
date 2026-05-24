@@ -1,0 +1,25 @@
+{
+	"folders": [
+		{
+			"path": "."
+		},
+		{
+			"path": "../../jd21"
+		},
+		{
+			"path": "D:/decomp"
+		},
+		{
+			"path": "D:/jd25switch/main_il2cppdump_20260504_1938"
+		},
+		{
+			"path": "D:/JD_KissYouSIX"
+		},
+		{
+			"path": "D:/jd21PC"
+		}
+	],
+	"settings": {
+		"liveServer.settings.multiRootWorkspaceName": "jd21"
+	}
+}

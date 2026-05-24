@@ -1,0 +1,37 @@
+Source excerpt: D:\jd21PC\jd21\data\World\MAPS\GetGetDown\SongDesc.tpl
+
+--- begin excerpt ---
+includeReference("EngineData/Helpers/SongDatabase.ilu")
+params = 
+{
+    NAME = "Actor_Template",
+    Actor_Template = 
+    {
+        TAGS = 
+        {
+            {
+                VAL = "songdescmain"
+            }
+        },
+        ...
+        { 
+            NAME = "JD_SongDescTemplate",
+            JD_SongDescTemplate = 
+            {
+                MapName = "GetGetDown",
+                JDVersion = 2021,
+                Artist = "Paul Johnson",
+                Title = "Get Get Down",
+                PhoneImages = 
+                {
+                    { KEY = "cover", VAL = "world/maps/getgetdown/menuart/textures/getgetdown_cover_phone.jpg" },
+                },
+                Difficulty = 2,
+                ...
+            }
+        }
+    }
+}
+--- end excerpt ---
+
+Confidence: High — this is the actual template file for the map and contains explicit metadata fields used by the map.

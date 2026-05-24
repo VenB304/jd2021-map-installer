@@ -1,0 +1,50 @@
+Source excerpt: D:\jd21PC\jd21\data\World\MAPS\GetGetDown\Timeline\GetGetDown_TML_Dance.dtape
+
+--- begin excerpt ---
+params =
+{
+    NAME = "Tape",
+    Tape = 
+    {
+        Clips =
+        {
+            {
+                NAME = "MotionClip",
+                MotionClip = 
+                {
+                    Id = 399663056,
+                    TrackId = 4094799440,
+                    IsActive = 1,
+                    StartTime = 108,
+                    Duration = 48,
+                    ClassifierPath = "world/maps/getgetdown/timeline/moves/getgetdown_walkintro.msm",
+                    GoldMove = 0,
+                    CoachId = 0, -- COACH_0
+                    MoveType = 0, -- MoveType_HandOnly
+                    Color = "0xFFCC372C",
+                    MotionPlatformSpecifics =
+                    {
+                        {
+                            KEY = "X360",
+                            VAL =
+                            {
+                                MotionPlatformSpecific = 
+                                {
+                                    ScoreScale = 1.000000,
+                                    ScoreSmoothing = 0.000000,
+                                    LowThreshold = 0.200000,
+                                    HighThreshold = 1.000000,
+                                },
+                            },
+                        },
+                        ...
+                    },
+                },
+            },
+            ...
+        },
+    }
+}
+--- end excerpt ---
+
+Confidence: High — `.dtape` contains timeline clip entries (MotionClip) with timing, classifier references, and platform-specific scoring parameters.
