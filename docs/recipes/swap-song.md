@@ -1,3 +1,52 @@
+# Recipe: Swap a song (map-level swap)
+
+Goal: Replace the audio and metadata for a map so the game shows a different song in menus and uses replacement audio during gameplay.
+
+Scope: Local, folder-level mod installed alongside the JD2021 build (read-only game files preserved). This recipe edits file copies to produce a mod package.
+
+Prerequisites:
+- Access to the map folder: `D:\jd21PC\jd21\data\World\MAPS\GetGetDown` (example)
+- Tools: a text editor, a ZIP tool for packaging. For audio transcoding or container changes, see the `Tools` section below.
+
+Worked example (change Title and preview audio):
+
+1. Inspect `SongDesc.tpl` for `GetGetDown` and note fields to update: `Title`, `Artist`, `PhoneImages`, and `DefaultColors`.
+   - Evidence: `D:\jd21PC\jd21\data\World\MAPS\GetGetDown\SongDesc.tpl` (excerpt stored at `docs/evidence/GetGetDown_SongDesc.tpl.txt`) — Confidence: High.
+
+2. Prepare replacement audio files and menu art. Place them in the mod package under the same relative paths used by the game, for example:
+
+   - `world/maps/getgetdown/audio/gameplay.ogg` (or the same codec/filename the map expects)
+   - `world/maps/getgetdown/menuart/textures/new_cover_phone.jpg`
+
+3. Edit `SongDesc.tpl` in your mod package to update `Title`, `Artist`, and `PhoneImages.VAL` entries to point to your new assets.
+
+4. Package the mod as a zip preserving the relative `world/` prefix. Minimal layout:
+
+   - `my-getgetdown-mod.zip`
+     - `world/maps/getgetdown/SongDesc.tpl`
+     - `world/maps/getgetdown/audio/gameplay.ogg`
+     - `world/maps/getgetdown/menuart/textures/new_cover_phone.jpg`
+
+5. Install: copy/unzip the package into the game's mod folder (if using a mod loader) or follow the map-installer project's packaging conventions (see `docs/sample-mod`).
+
+Verification checklist:
+- Open `SongDesc.tpl` and confirm `Title` changed (evidence path: `data/World/MAPS/<Map>/SongDesc.tpl`) — expected value present — Confidence: High after change.
+- Confirm menu shows new cover image path exists in `world/maps/<map>/menuart/textures/` in the mod location.
+- If audio doesn't play, check codec and file name match expected by the map's `Audio/` descriptors (see `docs/formats/audio.md` for audio container hints).
+
+Tools and notes:
+- If the map's audio is packed in a proprietary container, you'll need an extractor (see `docs/known-unknowns.md`) — recommended: UbiArt-specific unpackers or the tools under `C:\Github\jd2021-map-installer\3rdPartyTools`.
+- Do not edit engine binaries. Treat them as binary-opaque; instead supply assets with correct relative paths.
+
+Example change snippet (from evidence):
+
+Original excerpt: `Title = "Get Get Down"`
+Suggested replacement: `Title = "My Replacement Song"`
+
+Confidence and sources:
+- Primary source: `D:\jd21PC\jd21\data\World\MAPS\GetGetDown\SongDesc.tpl` — evidence: `docs/evidence/GetGetDown_SongDesc.tpl.txt` — Confidence: High for metadata edits; Medium for audio container specifics.
+
+Related recipes: ../recipes/swap-map.md, ../recipes/swap-audio.md, ../sample-mod/sample-mod-layout.md
 # Recipe: Swap Song (map-level)
 
 Goal

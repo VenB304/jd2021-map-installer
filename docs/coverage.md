@@ -20,5 +20,7 @@ Next actions
 - Cross-reference numeric enums in `SongDesc.tpl` with `EngineData/Helpers/*.ilu` files to raise confidence levels.
 
 Progress notes
-- `SongDesc.tpl` for `GetGetDown` inspected and excerpted to `docs/evidence/GetGetDown_SongDesc.tpl.txt` — Confidence: High.
-- `docs/formats/map-folder-structure.md` added describing typical map layout.
+- `SongDesc.tpl` for `GetGetDown` inspected and excerpted (evidence cited in inventory) — Confidence: High.
+ - `SongDesc.tpl` for `GetGetDown` inspected and excerpted (evidence cited in inventory) — Confidence: High.
+ - Evidence excerpt added: `docs/evidence/GetGetDown_SongDesc.tpl.txt` and format page `docs/formats/songdesc.md` — Confidence: High.
+- Initial inventory created: `docs/inventory.md` and iteration summary `docs/iteration-1-summary.md`.
